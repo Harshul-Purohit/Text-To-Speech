@@ -13,17 +13,6 @@ Text_To_Speech/
 └── README.md
 ```
 
-## Current Status: Phase 0 — Project Setup
-
-Phase 0 establishes the complete project foundation:
-- Responsive React UI shell (text input, character counter, clear button, language/voice selectors, placeholder audio player & download button)
-- Frontend environment variable setup (`VITE_API_BASE_URL`)
-- Spring Boot Maven backend skeleton with Web, Validation, and MongoDB starters
-- CORS configuration and `/api/health` endpoint
-- Environment-variable-based MongoDB configuration (no hardcoded secrets)
-
-> **Note:** Actual speech synthesis, external TTS provider integration, database persistence/history, and audio downloads are planned for upcoming phases.
-
 ## Quick Start
 
 ### Prerequisites
