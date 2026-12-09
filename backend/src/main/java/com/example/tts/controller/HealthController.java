@@ -1,6 +1,6 @@
 package com.example.tts.controller;
 
-import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,12 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
     @GetMapping("/health")
-    public ResponseEntity<Map<String, Object>> health() {
-        return ResponseEntity.ok(Map.of(
-                "status", "UP",
-                "service", "tts-backend",
-                "phase", "Phase 0",
-                "timestamp", Instant.now().toString()
-        ));
+    public ResponseEntity<Map<String, String>> health() {
+        Map<String, String> response = new LinkedHashMap<>();
+        response.put("status", "UP");
+        response.put("message", "Text-to-Speech backend is running successfully");
+        return ResponseEntity.ok(response);
     }
 }

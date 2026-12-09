@@ -1,5 +1,3 @@
-import { Globe, Mic, Sparkles } from 'lucide-react';
-
 export default function VoiceSelector({
   languages,
   voices,
@@ -11,28 +9,20 @@ export default function VoiceSelector({
   canGenerate,
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4">
-        <h2 className="text-sm font-semibold text-slate-800">Voice Configuration</h2>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Select a target language and placeholder voice profile.
-        </p>
-      </div>
-
+    <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="language-select"
-            className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-neutral-800"
           >
-            <Globe className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
             Language
           </label>
           <select
             id="language-select"
             value={selectedLanguage}
             onChange={(event) => onLanguageChange(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10"
+            className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
           >
             {languages.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -45,16 +35,15 @@ export default function VoiceSelector({
         <div>
           <label
             htmlFor="voice-select"
-            className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-neutral-800"
           >
-            <Mic className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-            Voice (Placeholder)
+            Voice
           </label>
           <select
             id="voice-select"
             value={selectedVoice}
             onChange={(event) => onVoiceChange(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10"
+            className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
           >
             {voices.map((voice) => (
               <option key={voice.id} value={voice.id}>
@@ -65,21 +54,16 @@ export default function VoiceSelector({
         </div>
       </div>
 
-      <div className="mt-5 flex flex-col items-stretch justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
-        <p className="text-xs text-slate-500">
-          Phase 0 UI preview: real speech synthesis will be enabled in a later phase.
-        </p>
-
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="button"
           onClick={onGenerate}
           disabled={!canGenerate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+          className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 sm:w-auto"
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
           Generate Speech
         </button>
       </div>
-    </section>
+    </div>
   );
 }
