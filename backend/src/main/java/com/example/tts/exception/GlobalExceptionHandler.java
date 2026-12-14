@@ -45,4 +45,12 @@ public class GlobalExceptionHandler {
         body.put("message", "Database service is temporarily unavailable");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(body);
     }
+
+    @ExceptionHandler(TtsProviderException.class)
+    public ResponseEntity<Map<String, Object>> handleProviderError(TtsProviderException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", "ERROR");
+        body.put("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
+    }
 }

@@ -7,6 +7,10 @@ public class TtsResponse {
     private String status;
     private String message;
     private String requestId;
+    private String requestStatus;
+    private String audioStatus;
+    private boolean audioGenerated;
+    private String provider;
     private int textLength;
     private String language;
     private String voice;
@@ -19,6 +23,10 @@ public class TtsResponse {
             String status,
             String message,
             String requestId,
+            String requestStatus,
+            String audioStatus,
+            boolean audioGenerated,
+            String provider,
             int textLength,
             String language,
             String voice,
@@ -26,6 +34,10 @@ public class TtsResponse {
         this.status = status;
         this.message = message;
         this.requestId = requestId;
+        this.requestStatus = requestStatus;
+        this.audioStatus = audioStatus;
+        this.audioGenerated = audioGenerated;
+        this.provider = provider;
         this.textLength = textLength;
         this.language = language;
         this.voice = voice;
@@ -54,6 +66,38 @@ public class TtsResponse {
 
     public void setRequestId(String requestId) {
         this.requestId = requestId;
+    }
+
+    public String getRequestStatus() {
+        return requestStatus;
+    }
+
+    public void setRequestStatus(String requestStatus) {
+        this.requestStatus = requestStatus;
+    }
+
+    public String getAudioStatus() {
+        return audioStatus;
+    }
+
+    public void setAudioStatus(String audioStatus) {
+        this.audioStatus = audioStatus;
+    }
+
+    public boolean isAudioGenerated() {
+        return audioGenerated;
+    }
+
+    public void setAudioGenerated(boolean audioGenerated) {
+        this.audioGenerated = audioGenerated;
+    }
+
+    public String getProvider() {
+        return provider;
+    }
+
+    public void setProvider(String provider) {
+        this.provider = provider;
     }
 
     public int getTextLength() {

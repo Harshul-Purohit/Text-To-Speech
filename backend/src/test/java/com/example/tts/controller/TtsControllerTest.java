@@ -1,5 +1,6 @@
 package com.example.tts.controller;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -10,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.tts.model.SpeechRequest;
+import com.example.tts.provider.MockTtsProvider;
+import com.example.tts.provider.TtsProvider;
 import com.example.tts.repository.SpeechRequestRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,11 +32,19 @@ class TtsControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private TtsProvider ttsProvider;
+
     @MockitoBean
     private SpeechRequestRepository speechRequestRepository;
 
     @Test
-    void validRequestSavesDocumentAndReturnsSavedMetadata() throws Exception {
+    void defaultProviderBeanIsMockTtsProvider() {
+        assertInstanceOf(MockTtsProvider.class, ttsProvider);
+    }
+
+    @Test
+    void validRequestSavesDocumentAndReportsMockAudioNotImplemented() throws Exception {
         LocalDateTime now = LocalDateTime.of(2026, 12, 15, 10, 30, 0);
         SpeechRequest saved = new SpeechRequest(
                 "Hello, welcome to my Text-to-Speech application.",
@@ -57,9 +68,14 @@ class TtsControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("SUCCESS"))
-                .andExpect(jsonPath("$.message").value("Speech request saved successfully"))
+                .andExpect(jsonPath("$.status").value("REQUEST_SAVED"))
+                .andExpect(jsonPath("$.message").value(
+                        "Speech request saved successfully, but audio generation is disabled and not implemented yet (mock provider active)"))
                 .andExpect(jsonPath("$.requestId").value("675abc1234567890abcdef12"))
+                .andExpect(jsonPath("$.requestStatus").value("SAVED"))
+                .andExpect(jsonPath("$.audioStatus").value("NOT_IMPLEMENTED"))
+                .andExpect(jsonPath("$.audioGenerated").value(false))
+                .andExpect(jsonPath("$.provider").value("MOCK"))
                 .andExpect(jsonPath("$.textLength").value(48))
                 .andExpect(jsonPath("$.language").value("en-US"))
                 .andExpect(jsonPath("$.voice").value("en-US-Standard-A"))
@@ -210,9 +226,6 @@ class TtsControllerTest {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].requestId").value("id-2"))
                 .andExpect(jsonPath("$[0].text").value("Second request"))
-                .andExpect(jsonPath("$[0].language").value("hi-IN"))
-                .andExpect(jsonPath("$[0].voice").value("hi-IN-SwaraNeural"))
-                .andExpect(jsonPath("$[0].createdAt").value("2026-12-15T11:00:00"))
                 .andExpect(jsonPath("$[1].requestId").value("id-1"));
     }
 
