@@ -10,9 +10,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.tts.model.AudioFile;
 import com.example.tts.model.SpeechRequest;
 import com.example.tts.provider.MockTtsProvider;
 import com.example.tts.provider.TtsProvider;
+import com.example.tts.repository.AudioFileRepository;
 import com.example.tts.repository.SpeechRequestRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,6 +39,9 @@ class TtsControllerTest {
 
     @MockitoBean
     private SpeechRequestRepository speechRequestRepository;
+
+    @MockitoBean
+    private AudioFileRepository audioFileRepository;
 
     @Test
     void defaultProviderBeanIsMockTtsProvider() {
@@ -218,15 +223,31 @@ class TtsControllerTest {
         );
         older.setId("id-1");
 
+        AudioFile newerAudio = new AudioFile(
+                "id-2",
+                "audio-id-2.mp3",
+                "audio/mpeg",
+                256L,
+                "storage/audio/audio-id-2.mp3",
+                LocalDateTime.of(2026, 12, 15, 11, 0, 1)
+        );
+        newerAudio.setId("audio-2");
+
         when(speechRequestRepository.findAllByOrderByCreatedAtDesc())
                 .thenReturn(List.of(newer, older));
+        when(audioFileRepository.findByRequestIdIn(List.of("id-2", "id-1")))
+                .thenReturn(List.of(newerAudio));
 
         mockMvc.perform(get("/api/tts/history"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].requestId").value("id-2"))
                 .andExpect(jsonPath("$[0].text").value("Second request"))
-                .andExpect(jsonPath("$[1].requestId").value("id-1"));
+                .andExpect(jsonPath("$[0].audioFile.id").value("audio-2"))
+                .andExpect(jsonPath("$[0].audioFile.fileName").value("audio-id-2.mp3"))
+                .andExpect(jsonPath("$[0].audioFile.storagePath").doesNotExist())
+                .andExpect(jsonPath("$[1].requestId").value("id-1"))
+                .andExpect(jsonPath("$[1].audioFile").doesNotExist());
     }
 
     @Test

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.tts.exception.TtsProviderException;
 import com.example.tts.model.SpeechRequest;
 import com.example.tts.provider.TtsProvider;
+import com.example.tts.repository.AudioFileRepository;
 import com.example.tts.repository.SpeechRequestRepository;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,9 @@ class TtsProviderErrorTest {
 
     @MockitoBean
     private SpeechRequestRepository speechRequestRepository;
+
+    @MockitoBean
+    private AudioFileRepository audioFileRepository;
 
     @MockitoBean
     private TtsProvider ttsProvider;

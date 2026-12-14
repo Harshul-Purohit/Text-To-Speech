@@ -9,3 +9,4 @@ This directory tracks phase-by-phase learning guides and technical reports for t
 | **Phase 2** | Controller, Service, DTO & Validation (`POST /api/tts`) | Completed | [Phase-02-Controller-Service-DTO.pdf](phase-reports/Phase-02-Controller-Service-DTO.pdf) |
 | **Phase 3** | MongoDB Integration (`SpeechRequest`, `MongoRepository`, `GET /api/tts/history`) | Completed (Live DB Pending `.env`) | [Phase-03-MongoDB-Integration.pdf](phase-reports/Phase-03-MongoDB-Integration.pdf) |
 | **Phase 4** | TTS Provider Integration Architecture (`TtsProvider`, `MockTtsProvider`, `TtsProviderConfig`) | Completed | [Phase-04-TTS-Provider-Architecture.pdf](phase-reports/Phase-04-TTS-Provider-Architecture.pdf) |
+| **Phase 5** | Audio Storage and Retrieval (`AudioFile`, `AudioStorageService`, `AudioController`) | Completed | [Phase-05-Audio-Storage.pdf](phase-reports/Phase-05-Audio-Storage.pdf) |

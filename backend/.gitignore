@@ -16,3 +16,6 @@ target/
 
 # Logs
 *.log
+
+# Local audio storage
+storage/

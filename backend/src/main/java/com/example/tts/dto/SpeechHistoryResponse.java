@@ -9,6 +9,7 @@ public class SpeechHistoryResponse {
     private String language;
     private String voice;
     private LocalDateTime createdAt;
+    private AudioFileResponse audioFile;
 
     public SpeechHistoryResponse() {
     }
@@ -19,11 +20,22 @@ public class SpeechHistoryResponse {
             String language,
             String voice,
             LocalDateTime createdAt) {
+        this(requestId, text, language, voice, createdAt, null);
+    }
+
+    public SpeechHistoryResponse(
+            String requestId,
+            String text,
+            String language,
+            String voice,
+            LocalDateTime createdAt,
+            AudioFileResponse audioFile) {
         this.requestId = requestId;
         this.text = text;
         this.language = language;
         this.voice = voice;
         this.createdAt = createdAt;
+        this.audioFile = audioFile;
     }
 
     public String getRequestId() {
@@ -64,5 +76,13 @@ public class SpeechHistoryResponse {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public AudioFileResponse getAudioFile() {
+        return audioFile;
+    }
+
+    public void setAudioFile(AudioFileResponse audioFile) {
+        this.audioFile = audioFile;
     }
 }
