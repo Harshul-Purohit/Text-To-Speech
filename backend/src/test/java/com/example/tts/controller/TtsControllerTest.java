@@ -1,14 +1,25 @@
 package com.example.tts.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.tts.model.SpeechRequest;
+import com.example.tts.repository.SpeechRequestRepository;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -18,8 +29,22 @@ class TtsControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private SpeechRequestRepository speechRequestRepository;
+
     @Test
-    void validRequestReturnsSuccess() throws Exception {
+    void validRequestSavesDocumentAndReturnsSavedMetadata() throws Exception {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 15, 10, 30, 0);
+        SpeechRequest saved = new SpeechRequest(
+                "Hello, welcome to my Text-to-Speech application.",
+                "en-US",
+                "en-US-Standard-A",
+                now
+        );
+        saved.setId("675abc1234567890abcdef12");
+
+        when(speechRequestRepository.save(any(SpeechRequest.class))).thenReturn(saved);
+
         String requestBody = """
                 {
                   "text": "Hello, welcome to my Text-to-Speech application.",
@@ -33,14 +58,18 @@ class TtsControllerTest {
                         .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
-                .andExpect(jsonPath("$.message").value("Text request received successfully"))
+                .andExpect(jsonPath("$.message").value("Speech request saved successfully"))
+                .andExpect(jsonPath("$.requestId").value("675abc1234567890abcdef12"))
                 .andExpect(jsonPath("$.textLength").value(48))
                 .andExpect(jsonPath("$.language").value("en-US"))
-                .andExpect(jsonPath("$.voice").value("en-US-Standard-A"));
+                .andExpect(jsonPath("$.voice").value("en-US-Standard-A"))
+                .andExpect(jsonPath("$.createdAt").value("2026-12-15T10:30:00"));
+
+        verify(speechRequestRepository).save(any(SpeechRequest.class));
     }
 
     @Test
-    void emptyTextReturnsBadRequest() throws Exception {
+    void emptyTextReturnsBadRequestAndDoesNotSave() throws Exception {
         String requestBody = """
                 {
                   "text": "",
@@ -56,10 +85,12 @@ class TtsControllerTest {
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
                 .andExpect(jsonPath("$.errors.text").value("Text must not be blank"));
+
+        verifyNoInteractions(speechRequestRepository);
     }
 
     @Test
-    void missingTextReturnsBadRequest() throws Exception {
+    void missingTextReturnsBadRequestAndDoesNotSave() throws Exception {
         String requestBody = """
                 {
                   "language": "en-US",
@@ -74,10 +105,12 @@ class TtsControllerTest {
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
                 .andExpect(jsonPath("$.errors.text").value("Text must not be blank"));
+
+        verifyNoInteractions(speechRequestRepository);
     }
 
     @Test
-    void emptyLanguageReturnsBadRequest() throws Exception {
+    void emptyLanguageReturnsBadRequestAndDoesNotSave() throws Exception {
         String requestBody = """
                 {
                   "text": "Hello world",
@@ -93,10 +126,12 @@ class TtsControllerTest {
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
                 .andExpect(jsonPath("$.errors.language").value("Language must not be blank"));
+
+        verifyNoInteractions(speechRequestRepository);
     }
 
     @Test
-    void emptyVoiceReturnsBadRequest() throws Exception {
+    void emptyVoiceReturnsBadRequestAndDoesNotSave() throws Exception {
         String requestBody = """
                 {
                   "text": "Hello world",
@@ -112,15 +147,82 @@ class TtsControllerTest {
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
                 .andExpect(jsonPath("$.errors.voice").value("Voice must not be blank"));
+
+        verifyNoInteractions(speechRequestRepository);
     }
 
     @Test
-    void invalidJsonReturnsBadRequest() throws Exception {
+    void invalidJsonReturnsBadRequestAndDoesNotSave() throws Exception {
         mockMvc.perform(post("/api/tts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ invalid json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.message").value("Invalid JSON request body"));
+
+        verifyNoInteractions(speechRequestRepository);
+    }
+
+    @Test
+    void databaseConnectionFailureReturnsServiceUnavailable() throws Exception {
+        when(speechRequestRepository.save(any(SpeechRequest.class)))
+                .thenThrow(new DataAccessResourceFailureException("MongoDB connection refused"));
+
+        String requestBody = """
+                {
+                  "text": "Hello world",
+                  "language": "en-US",
+                  "voice": "en-US-Standard-A"
+                }
+                """;
+
+        mockMvc.perform(post("/api/tts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value("ERROR"))
+                .andExpect(jsonPath("$.message").value("Database service is temporarily unavailable"));
+    }
+
+    @Test
+    void getHistoryReturnsSavedRequestsNewestFirst() throws Exception {
+        SpeechRequest newer = new SpeechRequest(
+                "Second request",
+                "hi-IN",
+                "hi-IN-SwaraNeural",
+                LocalDateTime.of(2026, 12, 15, 11, 0, 0)
+        );
+        newer.setId("id-2");
+
+        SpeechRequest older = new SpeechRequest(
+                "First request",
+                "en-US",
+                "en-US-Standard-A",
+                LocalDateTime.of(2026, 12, 15, 10, 30, 0)
+        );
+        older.setId("id-1");
+
+        when(speechRequestRepository.findAllByOrderByCreatedAtDesc())
+                .thenReturn(List.of(newer, older));
+
+        mockMvc.perform(get("/api/tts/history"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].requestId").value("id-2"))
+                .andExpect(jsonPath("$[0].text").value("Second request"))
+                .andExpect(jsonPath("$[0].language").value("hi-IN"))
+                .andExpect(jsonPath("$[0].voice").value("hi-IN-SwaraNeural"))
+                .andExpect(jsonPath("$[0].createdAt").value("2026-12-15T11:00:00"))
+                .andExpect(jsonPath("$[1].requestId").value("id-1"));
+    }
+
+    @Test
+    void getHistoryReturnsEmptyArrayWhenNoRecordsExist() throws Exception {
+        when(speechRequestRepository.findAllByOrderByCreatedAtDesc())
+                .thenReturn(List.of());
+
+        mockMvc.perform(get("/api/tts/history"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
